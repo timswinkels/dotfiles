@@ -26,6 +26,7 @@ brew "wget"
 brew "zoxide"
 brew "zsh"
 cask "ghostty"
+cask "herdr-app"
 cask "nikitabobko/tap/aerospace", trusted: true
 cask "opencode-desktop"
 
