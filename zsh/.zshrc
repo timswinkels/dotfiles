@@ -1,5 +1,6 @@
 # If you come from bash you might have to change your $PATH.
-export PATH=$PATH:$HOME/bin:/usr/local/bin:/opt/homebrew/opt/python@3.11/libexec/bin:$HOME/.local/bin:$HOME/.devcontainers/bin:$PATH
+typeset -U path PATH   # zsh: drop duplicates automatically
+path+=($HOME/.local/bin $HOME/.devcontainers/bin)
 export TZ='Europe/Amsterdam'
 # On macOS lazygit reads ~/Library/Application Support/lazygit; point it at the stowed config
 export LG_CONFIG_FILE="$HOME/.config/lazygit/config.yml"
