@@ -3,9 +3,9 @@ font-family = Hack Nerd Font Mono
 font-size = 16
 
 # Theme
-# theme = dark:Catppuccin Mocha,light:Catppuccin Latte
+theme = dark:Catppuccin Mocha,light:Catppuccin Latte
 # theme = Catppuccin Latte
-theme = Catppuccin Mocha
+# theme = Catppuccin Mocha
 # theme = Gruvbox Dark Hard
 cursor-style = block
 
