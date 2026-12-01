@@ -25,10 +25,12 @@ brew "tree"
 brew "wget"
 brew "zoxide"
 brew "zsh"
+cask "anomaly-hex"
 cask "ghostty"
 cask "herdr-app"
 cask "nikitabobko/tap/aerospace", trusted: true
 cask "opencode-desktop"
+cask "openusage"
 
 # Docker
 brew "colima"
