@@ -68,7 +68,7 @@ devcontainer up \
 The script targets Debian/Ubuntu Linux (uses `apt-get`). What it does:
 
 - Checks for required CLI tools (`nvim`, `fd`, `rg`) and warns if any are missing. Tools are expected to come from the devcontainer image at build time (see `devcontainer/default-features.json`). On Debian/Ubuntu the script also bridges `fdfind` → `~/.local/bin/fd` so shell guards looking for `fd` work.
-- Symlinks `nvim/.config/nvim` → `~/.config/nvim`, `tmux/.config/tmux` → `~/.config/tmux`, `lazygit/.config/lazygit` → `~/.config/lazygit`, `git/.gitconfig` → `~/.gitconfig`, and `zsh/.zshrc` → `~/.zshrc` (existing files are backed up to `*.bak`).
+- Symlinks `nvim/.config/nvim` → `~/.config/nvim`, `lazygit/.config/lazygit` → `~/.config/lazygit`, `git/.gitconfig` → `~/.gitconfig`, and `zsh/.zshrc` → `~/.zshrc` (existing files are backed up to `*.bak`).
 - Headlessly pre-installs nvim plugins via `Lazy! sync` so the first launch is fast.
 
 The script is idempotent — re-running leaves correct symlinks alone.
