@@ -83,9 +83,9 @@ The script is idempotent — re-running leaves correct symlinks alone.
 
 The default features list lives in `devcontainer/default-features.json` — edit that file to change what gets baked in. The `dcbuild` alias re-reads it on every invocation. This mirrors what VS Code's `dev.containers.defaultFeatures` setting does, but on the CLI.
 
-### Agents in herdr
+### Agents
 
-Herdr detects agents by the pane's foreground process on the host, which for a devcontainer is `devcontainer`/`docker`, so an agent started from a `dc` shell shows up as a plain terminal. Start it with `dc-claude` or `dc-opencode` instead: they set `HERDR_AGENT` on the host-side command so herdr reads the pane as that agent. Herdr's session restore won't resume container sessions, since restore runs on the host.
+`dc-claude` and `dc-opencode` start Claude Code or OpenCode directly inside the devcontainer.
 
 ### SSH agent and git identity
 
