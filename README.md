@@ -85,7 +85,7 @@ The default features list lives in `devcontainer/default-features.json` — edit
 
 ### Agents
 
-`dc-claude` and `dc-opencode` start Claude Code or OpenCode directly inside the devcontainer.
+`dc-claude` starts Claude Code directly inside the devcontainer.
 
 ### SSH agent and git identity
 

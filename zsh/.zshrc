@@ -99,7 +99,6 @@ dc-up() {
 alias dc-exec='devcontainer exec --remote-env "SSH_AUTH_SOCK=$DC_SSH_SOCK"'
 alias dc='devcontainer exec --remote-env "SSH_AUTH_SOCK=$DC_SSH_SOCK" zsh'
 alias dc-claude='devcontainer exec --remote-env "SSH_AUTH_SOCK=$DC_SSH_SOCK" claude'
-alias dc-opencode='devcontainer exec --remote-env "SSH_AUTH_SOCK=$DC_SSH_SOCK" opencode'
 
 dc-stop() {
   local projects
