@@ -52,7 +52,7 @@ stow -R nvim
 
 Diffs in git and lazygit are rendered by [delta](https://github.com/dandavison/delta) (`brew "git-delta"`). Shared delta settings live in the `[delta]` section of `git/.gitconfig`; `lazygit/.config/lazygit/config.yml` adds a unified and a side-by-side renderer (cycle with `|`). If delta is missing, git falls back to `less`/`cat`.
 
-On macOS lazygit reads its config from `~/Library/Application Support/lazygit`, so `zsh/.zshrc` exports `LG_CONFIG_FILE` to point it at the stowed `~/.config/lazygit/config.yml`. LazyVim's lazygit integration (snacks.nvim) respects this variable.
+On macOS lazygit reads its config from `~/Library/Application Support/lazygit`, so the `lazygit` package also holds `Library/Application Support/lazygit/config.yml`, a symlink to `.config/lazygit/config.yml`, and `stow lazygit` links it there. lazygit then finds the config however it is started, even without `~/.zshrc` (Rex panes, launchers). lazygit creates an empty `config.yml` there on first run: delete it before stowing, or stow reports a conflict.
 
 ## Devcontainers
 

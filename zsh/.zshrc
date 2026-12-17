@@ -2,8 +2,6 @@
 typeset -U path PATH   # zsh: drop duplicates automatically
 path+=($HOME/.local/bin $HOME/.devcontainers/bin)
 export TZ='Europe/Amsterdam'
-# On macOS lazygit reads ~/Library/Application Support/lazygit; point it at the stowed config
-export LG_CONFIG_FILE="$HOME/.config/lazygit/config.yml"
 
 # Path to your oh-my-zsh installation.
 export ZSH="$HOME/.oh-my-zsh"
