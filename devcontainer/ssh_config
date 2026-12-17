@@ -1,0 +1,10 @@
+# Dev containers started by dc-up, as `dc-<container id>`. Include this file from
+# ~/.ssh/config. The proxy runs `sshd -i` in the container over `docker exec`, so
+# no port is published. Host keys change on every rebuild and the connection never
+# leaves this machine, so they are not checked. docker by full path: the Rex app
+# may run this without the login shell's PATH.
+Host dc-*
+    ProxyCommand /opt/homebrew/bin/docker exec -i -u root $(echo %h | cut -c4-) sh -c 'mkdir -p /run/sshd && exec /usr/sbin/sshd -i'
+    StrictHostKeyChecking no
+    UserKnownHostsFile /dev/null
+    LogLevel ERROR

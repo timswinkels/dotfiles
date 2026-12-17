@@ -85,18 +85,52 @@ dc-up() {
     rm -f "$copy" && cp ~/.gitconfig.local "$copy" || return
     mounts+=(--mount "type=bind,source=$copy,target=/run/host-gitconfig.local")
   fi
-  devcontainer up \
+  local result
+  result=$(devcontainer up \
     --dotfiles-repository https://github.com/timswinkels/dotfiles \
     --dotfiles-target-path '~/dotfiles' \
     --dotfiles-install-command devcontainer_install.sh \
     --additional-features "$(jq -c . ~/dotfiles/devcontainer/default-features.json)" \
     "${mounts[@]}" \
     --remote-env "SSH_AUTH_SOCK=$DC_SSH_SOCK" \
-    "$@"
+    "$@") || { print -r -- "$result"; return 1; }
+  print -r -- "$result"
+  _dc_rex_register "$result"
+}
+
+# Rex: the rex and sshd features (default-features.json) run a Rex server in the
+# container on its Unix socket only. Register the container as the Rex host
+# `dc-<folder name>` at ssh://<remoteUser>@dc-<container id>, which
+# devcontainer/ssh_config (included from ~/.ssh/config) reaches through
+# `docker exec ... sshd -i`, and authorize the ssh-agent's keys for the remote user.
+_dc_rex_register() {
+  command -v rex >/dev/null || return 0
+  local id user folder name endpoint
+  id=$(jq -r '.containerId // empty' <<<"$1" 2>/dev/null)
+  user=$(jq -r '.remoteUser // empty' <<<"$1" 2>/dev/null)
+  [[ -n $id && -n $user ]] || return 0
+  # Projects whose features were overridden may lack rex or sshd: nothing to do.
+  docker exec "$id" sh -c 'command -v rex && test -x /usr/sbin/sshd' >/dev/null 2>&1 || return 0
+  folder=$(docker inspect --format '{{ index .Config.Labels "devcontainer.local_folder" }}' "$id") || return 0
+  name=${${${folder:t}:l}//[^a-z0-9-]/-}
+  endpoint="ssh://$user@dc-${id:0:12}"
+  ssh-add -L 2>/dev/null | grep '^ssh-' | docker exec -i -u "$user" "$id" sh -c '
+    umask 077; mkdir -p ~/.ssh; touch ~/.ssh/authorized_keys
+    while IFS= read -r key; do
+      grep -qxF "$key" ~/.ssh/authorized_keys || printf "%s\n" "$key" >> ~/.ssh/authorized_keys
+    done'
+  local current
+  current=$(rex hosts --json 2>/dev/null \
+    | jq -r --arg l "dc-$name" '.hosts[] | select(.host.label == $l) | .host.endpoints | join(" ")')
+  if [[ -z $current ]]; then
+    rex hosts add "dc-$name" "$endpoint" >/dev/null
+  elif [[ $current != $endpoint ]]; then
+    rex hosts edit "dc-$name" --endpoint "$endpoint" >/dev/null
+  fi
+  print -r -- "Rex: connect to dc-$name (rex -S dc-$name ls, or the Rex app)"
 }
 alias dc-exec='devcontainer exec --remote-env "SSH_AUTH_SOCK=$DC_SSH_SOCK"'
 alias dc='devcontainer exec --remote-env "SSH_AUTH_SOCK=$DC_SSH_SOCK" zsh'
-alias dc-claude='devcontainer exec --remote-env "SSH_AUTH_SOCK=$DC_SSH_SOCK" claude'
 
 dc-stop() {
   local projects

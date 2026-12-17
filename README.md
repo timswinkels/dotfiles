@@ -83,12 +83,27 @@ The script is idempotent — re-running leaves correct symlinks alone.
 
 The default features list lives in `devcontainer/default-features.json` — edit that file to change what gets baked in. The `dcbuild` alias re-reads it on every invocation. This mirrors what VS Code's `dev.containers.defaultFeatures` setting does, but on the CLI.
 
-### Agents
-
-`dc-claude` starts Claude Code directly inside the devcontainer.
-
 ### SSH agent and git identity
 
 `dc-up` bind-mounts the host ssh-agent socket at `/run/host-services/ssh-auth.sock` and the `dc*` aliases set `SSH_AUTH_SOCK` to it, so `git` over SSH works inside the container without copying keys. With Colima this needs `forwardAgent: true` in `~/.colima/default/colima.yaml` (then `colima stop && colima start`): Lima then links the agent to that path in the VM — the same path Docker Desktop uses. After a Colima restart or sleep/wake the container can hold a stale socket; recreate it with `dc-rm && dc-up`.
 
 `dc-up` also mounts a copy of `~/.gitconfig.local` (your `user.name`/`user.email`), refreshed on every run, which `devcontainer_install.sh` symlinks into the container user's home, and the script pre-seeds `known_hosts` for gitlab.com and github.com. The real file is never mounted: the host's git config includes it, so a container that could write to it could make the host run arbitrary commands.
+
+### Rex
+
+The [`rex`](https://github.com/timswinkels/devcontainer-features/tree/main/src/rex) and `sshd` features in `default-features.json` run a [Rex](https://www.superlogical.com/rex) server in every container, on its Unix socket only: no port is published. After the container is up, `dc-up` registers it as the Rex host `dc-<folder name>` (lowercased) at `ssh://<remoteUser>@dc-<container id>`, and authorizes the keys of your ssh-agent (`ssh-add -L`) for the remote user. Attach with the Rex app, or `rex -S dc-<folder name> ls`: run agents such as Claude Code in a Rex session there.
+
+That address works through `devcontainer/ssh_config`, which `~/.ssh/config` needs to include (not stowed):
+
+```
+Include ~/dotfiles/devcontainer/ssh_config
+```
+
+Its `Host dc-*` block has a `ProxyCommand` that runs `sshd -i` in container `<container id>` over `docker exec`. Host keys are not checked: they change on every rebuild, and the connection never leaves this machine.
+
+- The `sshd` feature also starts its own daemon on port 2222 inside the container. It isn't published and the proxy doesn't use it, but other containers on the same Docker network can reach it, with the same authorized keys.
+- Over ssh, Rex starts the server itself when it isn't running, so a plain `docker restart` needs no `dc-up`.
+- The address names the container, so a container recreated by anything but `dc-up` (VS Code, `docker compose up` after `dc-rm`) leaves the host pointing at the old one until the next `dc-up`.
+- Two workspace folders with the same name share one `dc-<name>`: the last `dc-up` wins.
+- Only keys in the agent when `dc-up` runs are authorized. After a reboot, load them first (any `git` over ssh does, through `AddKeysToAgent`) and re-run `dc-up`.
+- Rex hosts go to your Rex home, so other devices that follow it list the `dc-*` hosts too, though only this machine can reach them. Remove one with `rex hosts remove dc-<name>`.
